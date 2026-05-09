@@ -1,0 +1,96 @@
+import json
+import os
+
+TASKS_FILE = "tasks.json"
+
+def load_tasks():
+    """从文件加载任务列表，若文件不存在返回空列表"""
+    if not os.path.exists(TASKS_FILE):
+        return []
+    try:
+        with open(TASKS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, IOError):
+        return []
+
+def save_tasks(tasks):
+    """保存任务列表到文件"""
+    with open(TASKS_FILE, "w", encoding="utf-8") as f:
+        json.dump(tasks, f, ensure_ascii=False, indent=2)
+
+def show_tasks(tasks):
+    """打印所有任务"""
+    if not tasks:
+        print("\n📭 目前没有任务。")
+        return
+    print("\n📋 任务列表：")
+    for idx, task in enumerate(tasks, 1):
+        status = "✅" if task["done"] else "⬜"
+        print(f"  {idx}. {status} {task['description']}")
+
+def add_task(tasks):
+    """添加新任务"""
+    desc = input("请输入任务描述：").strip()
+    if desc:
+        tasks.append({"description": desc, "done": False})
+        print(f"已添加任务：{desc}")
+    else:
+        print("任务描述不能为空。")
+
+def mark_done(tasks):
+    """标记任务为已完成"""
+    show_tasks(tasks)
+    if not tasks:
+        return
+    try:
+        num = int(input("请输入要标记完成的任务序号："))
+        if 1 <= num <= len(tasks):
+            tasks[num - 1]["done"] = True
+            print(f"已将任务 {num} 标记为完成 ✅")
+        else:
+            print("序号无效。")
+    except ValueError:
+        print("请输入有效数字。")
+
+def delete_task(tasks):
+    """删除任务"""
+    show_tasks(tasks)
+    if not tasks:
+        return
+    try:
+        num = int(input("请输入要删除的任务序号："))
+        if 1 <= num <= len(tasks):
+            removed = tasks.pop(num - 1)
+            print(f"已删除任务：{removed['description']}")
+        else:
+            print("序号无效。")
+    except ValueError:
+        print("请输入有效数字。")
+
+def main():
+    tasks = load_tasks()
+    while True:
+        print("\n===== 待办事项清单 =====")
+        print("1. 查看任务")
+        print("2. 添加任务")
+        print("3. 标记完成")
+        print("4. 删除任务")
+        print("5. 退出并保存")
+        choice = input("请选择操作 (1-5)：").strip()
+        if choice == "1":
+            show_tasks(tasks)
+        elif choice == "2":
+            add_task(tasks)
+        elif choice == "3":
+            mark_done(tasks)
+        elif choice == "4":
+            delete_task(tasks)
+        elif choice == "5":
+            save_tasks(tasks)
+            print("👋 任务已保存，再见！")
+            break
+        else:
+            print("无效选择，请输入1-5之间的数字。")
+
+if __name__ == "__main__":
+    main()
